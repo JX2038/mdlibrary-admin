@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model users {
+  userNfcid String  @id @map("userNfcid")
+  mail      String?
+  userName  String?
+  bookCount Int?    @default(0)
+
+  @@map("users")
+}
+
+model book {
+  bookNfcid String   @id @map("bookNfcid")
+  name      String?
+  info      Json?
+  isOut     Boolean? @default(false)
+  place     Int?
+  ISBN      String?
+
+  @@map("book")
+}
+
+model counter {
+  id  Int @id @default(autoincrement())
+  val Int
+}

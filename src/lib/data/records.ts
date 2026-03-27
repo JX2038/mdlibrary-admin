@@ -1,39 +1,262 @@
+import { prisma } from '../prisma';
+
 export interface RecordData {
   id: string;
+  recordKey: string;
   borrowTime: string;
   userName: string;
   bookTitle: string;
+  bookNfcid: string;
+  didReturn: boolean;
   status: string;
   returnTime: string;
+  isLatestEditable: boolean;
+  editBlockReason: string;
+}
+
+type LinkRowBase = {
+  time: Date | null;
+  userNfc: string | null;
+  bookNfc: string | null;
+  didReturn: boolean | null;
+  returnTime: Date | null;
+};
+
+type LinkRowWithId = LinkRowBase & {
+  id: number;
+};
+
+type LinkRowWithRowRef = LinkRowBase & {
+  rowRef: string;
+};
+
+type LinkRow = {
+  id?: number;
+  rowRef?: string;
+  time: Date | null;
+  userNfc: string | null;
+  bookNfc: string | null;
+  didReturn: boolean | null;
+  returnTime: Date | null;
+};
+
+const OVERDUE_DAYS = 14;
+const OVERDUE_MILLISECONDS = OVERDUE_DAYS * 24 * 60 * 60 * 1000;
+
+function formatDate(date: Date | null): string {
+  if (!date) return "-";
+  return date.toISOString().replace('T', ' ').substring(0, 19);
+}
+
+function getRecordStatus(didReturn: boolean, borrowTime: Date | null, nowMs: number): string {
+  if (didReturn) return "Returned";
+  if (!borrowTime) return "Borrowed";
+  return nowMs - borrowTime.getTime() > OVERDUE_MILLISECONDS ? "Overdue" : "Borrowed";
 }
 
 export async function getRecords(): Promise<RecordData[]> {
-  const mockRecords = [
-    {
-      id: "1",
-      borrowTime: "2024-05-10 09:30:00",
-      userName: "Alice Smith",
-      bookTitle: "The Great Gatsby",
-      status: "Borrowed",
-      returnTime: "-"
-    },
-    {
-      id: "2",
-      borrowTime: "2024-05-08 14:15:00",
-      userName: "Bob Jones",
-      bookTitle: "1984",
-      status: "Returned",
-      returnTime: "2024-05-15 10:00:00"
-    },
-    {
-      id: "3",
-      borrowTime: "2024-05-12 11:00:00",
-      userName: "Charlie Brown",
-      bookTitle: "To Kill a Mockingbird",
-      status: "Borrowed",
-      returnTime: "-"
-    }
-  ];
+  const idColumnRows = await prisma.$queryRaw<{ exists: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1
+      FROM information_schema.columns
+      WHERE table_schema = current_schema()
+        AND table_name = 'link'
+        AND column_name = 'id'
+    ) AS "exists"
+  `;
 
-  return mockRecords;
+  const hasIdColumn = Boolean(idColumnRows[0]?.exists);
+
+  const links: LinkRow[] = hasIdColumn
+    ? await prisma.$queryRaw<LinkRowWithId[]>`
+      SELECT "id", "time", "userNfc", "bookNfc", "didReturn", "returnTime"
+      FROM "link"
+      ORDER BY "time" DESC NULLS LAST, "id" DESC
+    `
+    : await prisma.$queryRaw<LinkRowWithRowRef[]>`
+      SELECT ctid::text AS "rowRef", "time", "userNfc", "bookNfc", "didReturn", "returnTime"
+      FROM "link"
+      ORDER BY "time" DESC NULLS LAST, ctid DESC
+    `;
+
+  const userNfcIds = links.map(l => l.userNfc).filter(Boolean) as string[];
+  const bookNfcIds = links.map(l => l.bookNfc).filter(Boolean) as string[];
+
+  const users = await prisma.users.findMany({
+    where: {
+      userNfcid: { in: userNfcIds }
+    }
+  });
+
+  const books = await prisma.book.findMany({
+    where: {
+      bookNfcid: { in: bookNfcIds }
+    }
+  });
+
+  const userMap = new Map(users.map(u => [u.userNfcid, u]));
+  const bookMap = new Map(books.map(b => [b.bookNfcid, b]));
+  const nowMs = Date.now();
+  const latestRecordKeyByBookNfc = new Map<string, string>();
+
+  for (const link of links) {
+    if (!link.bookNfc) {
+      continue;
+    }
+    const latestKey = hasIdColumn && typeof link.id === "number"
+      ? `id:${link.id}`
+      : `ctid:${link.rowRef ?? ""}`;
+    if (!latestRecordKeyByBookNfc.has(link.bookNfc)) {
+      latestRecordKeyByBookNfc.set(link.bookNfc, latestKey);
+    }
+  }
+
+  return links.map((link) => {
+    const user = link.userNfc ? userMap.get(link.userNfc) : null;
+    const book = link.bookNfc ? bookMap.get(link.bookNfc) : null;
+
+    let bookTitle = book?.name || "";
+    if (!bookTitle && book?.info && typeof book.info === 'object') {
+      const infoObj = book.info as { name?: string };
+      if (infoObj.name) {
+        bookTitle = infoObj.name;
+      }
+    }
+    
+    const recordKey = hasIdColumn && typeof link.id === "number"
+      ? `id:${link.id}`
+      : `ctid:${link.rowRef ?? ""}`;
+    const isLatestEditable = link.bookNfc
+      ? latestRecordKeyByBookNfc.get(link.bookNfc) === recordKey
+      : true;
+
+    return {
+      id: recordKey,
+      recordKey,
+      borrowTime: formatDate(link.time),
+      userName: user?.userName || "Unknown",
+      bookTitle: bookTitle || "Unknown Title",
+      bookNfcid: book?.bookNfcid || link.bookNfc || "-",
+      didReturn: Boolean(link.didReturn),
+      status: getRecordStatus(Boolean(link.didReturn), link.time, nowMs),
+      returnTime: link.didReturn ? formatDate(link.returnTime) : "-",
+      isLatestEditable,
+      editBlockReason: isLatestEditable ? "" : "Only the latest record for this NFC can be edited."
+    };
+  });
+}
+
+type LinkStatusRow = {
+  bookNfc: string | null;
+};
+
+type LinkStatusRowWithId = LinkStatusRow & {
+  id: number;
+};
+
+type LinkStatusRowWithRowRef = LinkStatusRow & {
+  rowRef: string;
+};
+
+export async function updateRecordStatusByKey(recordKey: string, didReturn: boolean, returnTime?: Date): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const finalReturnTime = didReturn ? (returnTime ?? new Date()) : null;
+
+    if (recordKey.startsWith("id:")) {
+      const linkId = Number(recordKey.slice(3));
+      if (!Number.isInteger(linkId) || linkId <= 0) {
+        throw new Error("Invalid record key");
+      }
+
+      const linkRows = await tx.$queryRaw<LinkStatusRowWithId[]>`
+        SELECT "id", "bookNfc"
+        FROM "link"
+        WHERE "id" = ${linkId}
+        LIMIT 1
+      `;
+
+      const link = linkRows[0];
+      if (!link) {
+        throw new Error("Record not found");
+      }
+
+      if (link.bookNfc) {
+        const latestRows = await tx.$queryRaw<LinkStatusRowWithId[]>`
+          SELECT "id", "bookNfc"
+          FROM "link"
+          WHERE "bookNfc" = ${link.bookNfc}
+          ORDER BY "time" DESC NULLS LAST, "id" DESC
+          LIMIT 1
+        `;
+
+        const latest = latestRows[0];
+        if (!latest || latest.id !== link.id) {
+          throw new Error("Only the latest record for this NFC can be edited.");
+        }
+      }
+
+      await tx.$executeRaw`
+        UPDATE "link"
+        SET "didReturn" = ${didReturn}, "returnTime" = ${finalReturnTime}
+        WHERE "id" = ${linkId}
+      `;
+
+      if (link.bookNfc) {
+        await tx.book.updateMany({
+          where: { bookNfcid: link.bookNfc },
+          data: { isOut: !didReturn },
+        });
+      }
+
+      return;
+    }
+
+    if (!recordKey.startsWith("ctid:")) {
+      throw new Error("Invalid record key");
+    }
+    const rowRef = recordKey.slice(5);
+    if (!rowRef) {
+      throw new Error("Invalid record key");
+    }
+
+    const linkRows = await tx.$queryRaw<LinkStatusRowWithRowRef[]>`
+      SELECT ctid::text AS "rowRef", "bookNfc"
+      FROM "link"
+      WHERE ctid::text = ${rowRef}
+      LIMIT 1
+    `;
+
+    const link = linkRows[0];
+    if (!link) {
+      throw new Error("Record not found");
+    }
+
+    if (link.bookNfc) {
+      const latestRows = await tx.$queryRaw<LinkStatusRowWithRowRef[]>`
+        SELECT ctid::text AS "rowRef", "bookNfc"
+        FROM "link"
+        WHERE "bookNfc" = ${link.bookNfc}
+        ORDER BY "time" DESC NULLS LAST, ctid DESC
+        LIMIT 1
+      `;
+
+      const latest = latestRows[0];
+      if (!latest || latest.rowRef !== link.rowRef) {
+        throw new Error("Only the latest record for this NFC can be edited.");
+      }
+    }
+
+    await tx.$executeRaw`
+      UPDATE "link"
+      SET "didReturn" = ${didReturn}, "returnTime" = ${finalReturnTime}
+      WHERE ctid::text = ${rowRef}
+    `;
+
+    if (link.bookNfc) {
+      await tx.book.updateMany({
+        where: { bookNfcid: link.bookNfc },
+        data: { isOut: !didReturn },
+      });
+    }
+  });
 }

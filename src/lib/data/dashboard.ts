@@ -1,74 +1,126 @@
+import { prisma } from '../prisma';
+import { getInventoryStatus } from './book-status';
+import { resolveIsbn, resolveTitleAndAuthor } from './book-meta';
+
 export interface DashboardData {
   summary: {
     totalBooks: number;
     borrowedBooks: number;
-    overdue: number; // TODO: will be calculated from database later
+    overdue: number;
   };
   list: {
+    hasIsbn: boolean;
+    isbn: string;
     title: string;
     author: string;
     totalCopies: number;
     available: number;
     borrowed: number;
+    info: unknown;
   }[];
 }
 
-export async function getDashboardData(query: string = ""): Promise<DashboardData> {
-  // Mock raw database books
-  const mockBooks = [
-    { id: "1", title: "The Great Gatsby", author: "F. Scott Fitzgerald", isOut: false },
-    { id: "2", title: "The Great Gatsby", author: "F. Scott Fitzgerald", isOut: true },
-    { id: "3", title: "1984", author: "George Orwell", isOut: false },
-    { id: "4", title: "1984", author: "George Orwell", isOut: false },
-    { id: "5", title: "To Kill a Mockingbird", author: "Harper Lee", isOut: true },
-    { id: "6", title: "Clean Code", author: "Robert C. Martin", isOut: false },
-  ];
+type DashboardBook = {
+  name: string | null;
+  info: unknown;
+  isOut: boolean | null;
+  ISBN: string | null;
+};
 
-  let totalBooks = 0;
-  let borrowedBooks = 0;
+type ActiveLinkRow = {
+  time: Date | null;
+};
 
-  // Aggregate by title + author
-  const aggregatedMap = new Map<string, any>();
-  
-  mockBooks.forEach(book => {
-    totalBooks += 1;
-    if (book.isOut) {
-      borrowedBooks += 1;
-    }
+const OVERDUE_DAYS = 14;
+const OVERDUE_MILLISECONDS = OVERDUE_DAYS * 24 * 60 * 60 * 1000;
 
-    const key = `${book.title}|${book.author}`;
+async function getBorrowSummary(): Promise<{ borrowedBooks: number; overdue: number }> {
+  const activeLinks = await prisma.$queryRaw<ActiveLinkRow[]>`
+    SELECT "time"
+    FROM "link"
+    WHERE "didReturn" = false
+  `;
+
+  const now = Date.now();
+  const overdue = activeLinks.reduce((count, link) => {
+    if (!link.time) return count;
+    return now - link.time.getTime() > OVERDUE_MILLISECONDS ? count + 1 : count;
+  }, 0);
+
+  return {
+    borrowedBooks: activeLinks.length,
+    overdue,
+  };
+}
+
+function buildDashboardData(
+  books: DashboardBook[],
+  query: string,
+  borrowSummary: { borrowedBooks: number; overdue: number }
+): DashboardData {
+  const aggregatedMap = new Map<string, DashboardData['list'][number]>();
+
+  books.forEach((book) => {
+    const { title, author } = resolveTitleAndAuthor(book);
+    const normalizedIsbn = resolveIsbn(book);
+    const hasIsbn = normalizedIsbn.length > 0;
+    const isbn = hasIsbn ? normalizedIsbn : 'NO-ISBN';
+    const key = hasIsbn ? `isbn:${normalizedIsbn.toLowerCase()}` : `fallback:${title.toLowerCase()}|${author.toLowerCase()}`;
     if (!aggregatedMap.has(key)) {
       aggregatedMap.set(key, {
-        title: book.title,
-        author: book.author,
+        hasIsbn,
+        isbn,
+        title,
+        author,
         totalCopies: 0,
         available: 0,
-        borrowed: 0
+        borrowed: 0,
+        info: book.info,
       });
     }
     const record = aggregatedMap.get(key);
+    if (!record) return;
+    if (record.title === 'Unknown Title' && title !== 'Unknown Title') {
+      record.title = title;
+    }
+    if (record.author === 'Unknown' && author !== 'Unknown') {
+      record.author = author;
+    }
     record.totalCopies += 1;
-    if (book.isOut) {
+    const status = getInventoryStatus(book.isOut);
+    if (status === 'borrowed') {
       record.borrowed += 1;
-    } else {
+    } else if (status === 'in_stock') {
       record.available += 1;
     }
   });
 
+  const queryLower = query.toLowerCase();
   let inventory = Array.from(aggregatedMap.values());
-
-  if (query) {
+  const totalBooks = inventory.length;
+  if (queryLower) {
     inventory = inventory.filter(
-      item => item.title.toLowerCase().includes(query) || item.author.toLowerCase().includes(query)
+      (item) =>
+        item.title.toLowerCase().includes(queryLower) ||
+        item.author.toLowerCase().includes(queryLower) ||
+        item.isbn.toLowerCase().includes(queryLower)
     );
   }
 
   return {
     summary: {
       totalBooks,
-      borrowedBooks,
-      overdue: 2, // TODO: will be calculated from database later
+      borrowedBooks: borrowSummary.borrowedBooks,
+      overdue: borrowSummary.overdue,
     },
     list: inventory,
   };
+}
+
+export async function getDashboardData(query: string = ""): Promise<DashboardData> {
+  const [books, borrowSummary] = await Promise.all([
+    prisma.book.findMany(),
+    getBorrowSummary(),
+  ]);
+  return buildDashboardData(books, query, borrowSummary);
 }
