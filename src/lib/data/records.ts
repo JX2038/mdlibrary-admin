@@ -55,17 +55,17 @@ function getRecordStatus(didReturn: boolean, borrowTime: Date | null, nowMs: num
 }
 
 export async function getRecords(): Promise<RecordData[]> {
-  const idColumnRows = await prisma.$queryRaw<{ exists: boolean }[]>`
-    SELECT EXISTS (
-      SELECT 1
-      FROM information_schema.columns
-      WHERE table_schema = current_schema()
-        AND table_name = 'link'
-        AND column_name = 'id'
-    ) AS "exists"
-  `;
-
-  const hasIdColumn = Boolean(idColumnRows[0]?.exists);
+  // Use a simple query that doesn't rely on information_schema or pg_attribute,
+  // which can be slow or cause unexpected connection termination in some restricted environments.
+  // Instead, we try to select a single row with the 'id' column to test if it exists.
+  let hasIdColumn = false;
+  try {
+    await prisma.$queryRawUnsafe(`SELECT "id" FROM "link" LIMIT 1`);
+    hasIdColumn = true;
+  } catch (e) {
+    // If the query fails, it likely means the 'id' column does not exist
+    hasIdColumn = false;
+  }
 
   const links: LinkRow[] = hasIdColumn
     ? await prisma.$queryRaw<LinkRowWithId[]>`
