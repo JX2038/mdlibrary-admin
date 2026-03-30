@@ -134,14 +134,14 @@ export async function getRecords(): Promise<RecordData[]> {
       id: recordKey,
       recordKey,
       borrowTime: formatDate(link.time),
-      userName: user?.userName || "Unknown",
-      bookTitle: bookTitle || "Unknown Title",
+      userName: user?.userName || "未知",
+      bookTitle: bookTitle || "未知书名",
       bookNfcid: book?.bookNfcid || link.bookNfc || "-",
       didReturn: Boolean(link.didReturn),
       status: getRecordStatus(Boolean(link.didReturn), link.time, nowMs),
       returnTime: link.didReturn ? formatDate(link.returnTime) : "-",
       isLatestEditable,
-      editBlockReason: isLatestEditable ? "" : "Only the latest record for this NFC can be edited."
+      editBlockReason: isLatestEditable ? "" : "只能编辑该 NFC 的最新记录。"
     };
   });
 }
@@ -191,7 +191,7 @@ export async function updateRecordStatusByKey(recordKey: string, didReturn: bool
 
         const latest = latestRows[0];
         if (!latest || latest.id !== link.id) {
-          throw new Error("Only the latest record for this NFC can be edited.");
+          throw new Error("只能编辑该 NFC 的最新记录。");
         }
       }
 
@@ -242,7 +242,7 @@ export async function updateRecordStatusByKey(recordKey: string, didReturn: bool
 
       const latest = latestRows[0];
       if (!latest || latest.rowRef !== link.rowRef) {
-        throw new Error("Only the latest record for this NFC can be edited.");
+        throw new Error("只能编辑该 NFC 的最新记录。");
       }
     }
 

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 
 function getTitleAndAuthor(book: { name: string | null; info: unknown }) {
   let title = book.name || "";
-  let author = "Unknown";
+  let author = "未知";
 
   if (book.info && typeof book.info === "object") {
     const infoObj = book.info as { name?: string; author?: string };
@@ -16,7 +16,7 @@ function getTitleAndAuthor(book: { name: string | null; info: unknown }) {
   }
 
   if (!title) {
-    title = "Unknown Title";
+    title = "未知书名";
   }
 
   return { title, author };

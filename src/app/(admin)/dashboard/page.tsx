@@ -16,22 +16,22 @@ export default async function DashboardPage({
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Inventory Dashboard</h1>
+        <h1 className="text-2xl font-bold">库存仪表盘</h1>
         <AddBookModal />
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-          <h3 className="text-sm font-medium text-gray-500">Total Books</h3>
+          <h3 className="text-sm font-medium text-gray-500">总书籍数</h3>
           <p className="mt-2 text-3xl font-semibold text-gray-900">{summary.totalBooks}</p>
         </div>
         <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-          <h3 className="text-sm font-medium text-gray-500">Borrowed Books</h3>
+          <h3 className="text-sm font-medium text-gray-500">借出书籍数</h3>
           <p className="mt-2 text-3xl font-semibold text-gray-900">{summary.borrowedBooks}</p>
         </div>
         <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-          <h3 className="text-sm font-medium text-gray-500">Overdue</h3>
+          <h3 className="text-sm font-medium text-gray-500">逾期</h3>
           <p className="mt-2 text-3xl font-semibold text-red-600">{summary.overdue}</p>
         </div>
       </div>
@@ -41,11 +41,11 @@ export default async function DashboardPage({
           type="text"
           name="q"
           defaultValue={params.q || ""}
-          placeholder="Search by ISBN, title or author..."
+          placeholder="通过 ISBN、书名或作者搜索..."
           className="border p-2 rounded-md w-80 shadow-sm focus:ring-blue-500 focus:border-blue-500"
         />
         <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
-          Search
+          搜索
         </button>
       </form>
 
@@ -54,13 +54,13 @@ export default async function DashboardPage({
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ISBN</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Author</th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Total Copies</th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Available</th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Borrowed</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Info</th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">书名</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">作者</th>
+              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">总复本数</th>
+              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">可借</th>
+              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">已借出</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">信息</th>
+              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
@@ -86,7 +86,7 @@ export default async function DashboardPage({
                     }
                     className="text-blue-600 hover:text-blue-800 font-medium"
                   >
-                    View Details
+                    查看详情
                   </Link>
                 </td>
               </tr>
@@ -94,7 +94,7 @@ export default async function DashboardPage({
             {inventory.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
-                  No books found
+                  未找到书籍
                 </td>
               </tr>
             )}

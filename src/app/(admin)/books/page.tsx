@@ -17,22 +17,22 @@ export default async function BooksPage({
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Book Details</h1>
+          <h1 className="text-2xl font-bold text-gray-900">书籍详情</h1>
           {isbn ? (
             <p className="text-sm text-gray-600 mt-1">
-              Filtered by ISBN: <span className="font-medium">{isbn}</span>
+              按 ISBN 筛选：<span className="font-medium">{isbn}</span>
             </p>
           ) : title && author ? (
             <p className="text-sm text-gray-600 mt-1">
-              Filtered by: <span className="font-medium">{title}</span> /{" "}
+              筛选条件：<span className="font-medium">{title}</span> /{" "}
               <span className="font-medium">{author}</span>
             </p>
           ) : (
-            <p className="text-sm text-gray-600 mt-1">Showing all physical book records</p>
+            <p className="text-sm text-gray-600 mt-1">显示所有实体书记录</p>
           )}
         </div>
         <Link href="/dashboard" className="text-blue-600 hover:text-blue-800 font-medium">
-          Back to Dashboard
+          返回仪表盘
         </Link>
       </div>
 

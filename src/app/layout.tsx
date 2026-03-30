@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard",
-  description: "Minimal Admin Web",
+  title: "管理后台",
+  description: "极简管理后台",
 };
 
 export default function RootLayout({

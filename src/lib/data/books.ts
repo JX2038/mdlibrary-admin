@@ -110,7 +110,7 @@ export async function getBookDetails(title?: string, author?: string, isbn?: str
         },
       })
     : [];
-  const userMap = new Map(users.map((user) => [user.userNfcid, user.userName || "Unknown"]));
+  const userMap = new Map(users.map((user) => [user.userNfcid, user.userName || "未知"]));
 
   const copies: IsbnCopyDetail[] = filteredBooks.map((book) => {
     const infoObj = parseBookInfo(book.info);
@@ -120,12 +120,12 @@ export async function getBookDetails(title?: string, author?: string, isbn?: str
     const place = book.place !== null ? String(book.place) : infoObj.place !== undefined ? String(infoObj.place) : "-";
 
     return {
-      nfc: infoNfc || `missing nfc (${book.bookNfcid})`,
+      nfc: infoNfc || `缺失 nfc (${book.bookNfcid})`,
       status,
       statusLabel: getInventoryStatusLabel(status),
       place,
       lastBorrowTime: formatDate(latestBorrow?.time),
-      lastBorrowUser: latestBorrow?.userNfc ? userMap.get(latestBorrow.userNfc) || "Unknown" : null,
+      lastBorrowUser: latestBorrow?.userNfc ? userMap.get(latestBorrow.userNfc) || "未知" : null,
       bookNfcid: book.bookNfcid,
       title: book.title,
       author: book.author,
@@ -161,19 +161,19 @@ export async function getBookDetails(title?: string, author?: string, isbn?: str
       } else {
         acc.other += 1;
       }
-      if (copy.nfc.startsWith("missing nfc")) {
+      if (copy.nfc.startsWith("缺失 nfc")) {
         acc.missingNfc += 1;
       }
-      if (acc.title === "Unknown Title" && copy.title !== "Unknown Title") {
+      if (acc.title === "未知书名" && copy.title !== "未知书名") {
         acc.title = copy.title;
       }
-      if (acc.author === "Unknown" && copy.author !== "Unknown") {
+      if (acc.author === "未知" && copy.author !== "未知") {
         acc.author = copy.author;
       }
       return acc;
     },
     {
-      isbn: isbnValue || resolveIsbn(filteredBooks[0]) || "NO-ISBN",
+      isbn: isbnValue || resolveIsbn(filteredBooks[0]) || "无 ISBN",
       title: filteredBooks[0].title,
       author: filteredBooks[0].author,
       totalCopies: 0,

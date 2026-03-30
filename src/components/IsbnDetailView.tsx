@@ -31,15 +31,15 @@ export default function IsbnDetailView({ detail }: { detail: IsbnDetailData }) {
             <p className="font-medium text-gray-900">{overview.isbn}</p>
           </div>
           <div>
-            <p className="text-gray-500">Title</p>
+            <p className="text-gray-500">书名</p>
             <p className="font-medium text-gray-900">{overview.title}</p>
           </div>
           <div>
-            <p className="text-gray-500">Author</p>
+            <p className="text-gray-500">作者</p>
             <p className="font-medium text-gray-900">{overview.author}</p>
           </div>
           <div>
-            <p className="text-gray-500">Total</p>
+            <p className="text-gray-500">总数</p>
             <p className="font-medium text-gray-900">{overview.totalCopies}</p>
           </div>
           <div>
@@ -47,7 +47,7 @@ export default function IsbnDetailView({ detail }: { detail: IsbnDetailData }) {
             <p className="font-medium text-green-700">{overview.available}</p>
           </div>
           <div>
-            <p className="text-gray-500">borrowed</p>
+            <p className="text-gray-500">已借出</p>
             <p className="font-medium text-red-700">{overview.borrowed}</p>
           </div>
           <div>
@@ -55,13 +55,13 @@ export default function IsbnDetailView({ detail }: { detail: IsbnDetailData }) {
             <p className="font-medium text-amber-700">{overview.other}</p>
           </div>
           <div>
-            <p className="text-gray-500">missing nfc</p>
+            <p className="text-gray-500">缺失 NFC</p>
             <p className="font-medium text-amber-700">{overview.missingNfc}</p>
           </div>
         </div>
 
         <div className="mt-4">
-          <p className="text-gray-500 text-sm mb-2">Info 聚合 (Map: bookNfcid -{'>'} info)</p>
+          <p className="text-gray-500 text-sm mb-2">信息聚合 (Map: bookNfcid -{'>'} info)</p>
           <pre className="bg-gray-50 border border-gray-200 rounded p-3 text-xs text-gray-700 whitespace-pre-wrap break-all max-h-60 overflow-y-auto">
             {formatInfo(aggregatedInfoMap)}
           </pre>
@@ -75,12 +75,12 @@ export default function IsbnDetailView({ detail }: { detail: IsbnDetailData }) {
           <thead className="bg-gray-50">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NFC</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Place</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">位置</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">最近借阅时间</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">最近借阅人</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">bookNfcid</th>
-              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
@@ -102,7 +102,7 @@ export default function IsbnDetailView({ detail }: { detail: IsbnDetailData }) {
                     }}
                     className="text-blue-600 hover:text-blue-800 font-medium"
                   >
-                    Edit
+                    编辑
                   </button>
                   <button
                     type="button"
@@ -113,7 +113,7 @@ export default function IsbnDetailView({ detail }: { detail: IsbnDetailData }) {
                     }}
                     className="text-red-600 hover:text-red-800 font-medium"
                   >
-                    Delete
+                    删除
                   </button>
                 </td>
               </tr>

@@ -177,13 +177,13 @@ export default function BookDetailsTable({
           <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">bookNfcid</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">name</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">info</th>
-              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">isOut</th>
-              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">place</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NFC ID</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">书名</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">信息</th>
+              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">借出</th>
+              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">位置</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ISBN</th>
-              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
@@ -196,7 +196,7 @@ export default function BookDetailsTable({
                     {formatJson(book.info)}
                   </pre>
                 </td>
-                <td className="px-4 py-4 text-sm text-center text-gray-700">{book.isOut ? "true" : "false"}</td>
+                <td className="px-4 py-4 text-sm text-center text-gray-700">{book.isOut ? "是" : "否"}</td>
                 <td className="px-4 py-4 text-sm text-center text-gray-700">{book.place ?? "-"}</td>
                 <td className="px-4 py-4 text-sm text-gray-700">{book.ISBN || "-"}</td>
                 <td className="px-4 py-4 text-sm text-center space-x-3">
@@ -206,7 +206,7 @@ export default function BookDetailsTable({
                     className="text-blue-600 hover:text-blue-800 font-medium"
                     disabled={submitting}
                   >
-                    Edit
+                    编辑
                   </button>
                   <button
                     type="button"
@@ -214,7 +214,7 @@ export default function BookDetailsTable({
                     className="text-red-600 hover:text-red-800 font-medium"
                     disabled={submitting}
                   >
-                    Delete
+                    删除
                   </button>
                 </td>
               </tr>
@@ -234,11 +234,11 @@ export default function BookDetailsTable({
       {currentEditingBook && editForm && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg shadow-lg w-full max-w-2xl p-6 space-y-4">
-            <h2 className="text-xl font-semibold text-gray-900">Edit Book</h2>
+            <h2 className="text-xl font-semibold text-gray-900">编辑书籍</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-sm font-medium text-gray-700">bookNfcid (read-only)</label>
+                <label className="text-sm font-medium text-gray-700">NFC ID (只读)</label>
                 <input
                   value={currentEditingBook.bookNfcid}
                   disabled
@@ -247,7 +247,7 @@ export default function BookDetailsTable({
               </div>
 
               <div className="space-y-1">
-                <label className="text-sm font-medium text-gray-700">name</label>
+                <label className="text-sm font-medium text-gray-700">书名</label>
                 <input
                   value={editForm.name}
                   onChange={(event) => setEditForm((prev) => (prev ? { ...prev, name: event.target.value } : prev))}
@@ -256,7 +256,7 @@ export default function BookDetailsTable({
               </div>
 
               <div className="space-y-1">
-                <label className="text-sm font-medium text-gray-700">place</label>
+                <label className="text-sm font-medium text-gray-700">位置 (place)</label>
                 <input
                   value={editForm.place}
                   onChange={(event) => setEditForm((prev) => (prev ? { ...prev, place: event.target.value } : prev))}
@@ -275,7 +275,7 @@ export default function BookDetailsTable({
             </div>
 
             <div className="space-y-1">
-              <label className="text-sm font-medium text-gray-700">info (JSON)</label>
+              <label className="text-sm font-medium text-gray-700">信息 (JSON格式)</label>
               <textarea
                 value={editForm.infoText}
                 onChange={(event) => setEditForm((prev) => (prev ? { ...prev, infoText: event.target.value } : prev))}
@@ -289,7 +289,7 @@ export default function BookDetailsTable({
                 checked={editForm.isOut}
                 onChange={(event) => setEditForm((prev) => (prev ? { ...prev, isOut: event.target.checked } : prev))}
               />
-              isOut
+              是否借出
             </label>
 
             <div className="flex justify-end gap-3">
@@ -299,7 +299,7 @@ export default function BookDetailsTable({
                 className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
                 disabled={submitting}
               >
-                Cancel
+                取消
               </button>
               <button
                 type="button"
@@ -307,7 +307,7 @@ export default function BookDetailsTable({
                 className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
                 disabled={submitting}
               >
-                Save
+                保存
               </button>
             </div>
           </div>

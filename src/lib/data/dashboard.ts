@@ -64,7 +64,7 @@ function buildDashboardData(
     const { title, author } = resolveTitleAndAuthor(book);
     const normalizedIsbn = resolveIsbn(book);
     const hasIsbn = normalizedIsbn.length > 0;
-    const isbn = hasIsbn ? normalizedIsbn : 'NO-ISBN';
+    const isbn = hasIsbn ? normalizedIsbn : '无 ISBN';
     const key = hasIsbn ? `isbn:${normalizedIsbn.toLowerCase()}` : `fallback:${title.toLowerCase()}|${author.toLowerCase()}`;
     if (!aggregatedMap.has(key)) {
       aggregatedMap.set(key, {
@@ -80,10 +80,10 @@ function buildDashboardData(
     }
     const record = aggregatedMap.get(key);
     if (!record) return;
-    if (record.title === 'Unknown Title' && title !== 'Unknown Title') {
+    if (record.title === '未知书名' && title !== '未知书名') {
       record.title = title;
     }
-    if (record.author === 'Unknown' && author !== 'Unknown') {
+    if (record.author === '未知' && author !== '未知') {
       record.author = author;
     }
     record.totalCopies += 1;

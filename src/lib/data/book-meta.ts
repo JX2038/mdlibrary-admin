@@ -20,8 +20,8 @@ export function parseBookInfo(info: unknown): BookInfoJson {
 
 export function resolveTitleAndAuthor(book: { name: string | null; info: unknown }) {
   const infoObj = parseBookInfo(book.info);
-  const title = normalizeText(book.name) || normalizeText(infoObj.name) || "Unknown Title";
-  const author = normalizeText(infoObj.author) || "Unknown";
+  const title = normalizeText(book.name) || normalizeText(infoObj.name) || "未知书名";
+  const author = normalizeText(infoObj.author) || "未知";
   return { title, author };
 }
 

@@ -12,6 +12,13 @@ function getStatusBadgeClass(status: string): string {
   return "bg-yellow-100 text-yellow-800";
 }
 
+const statusDisplayMap: Record<string, string> = {
+  "Returned": "已归还",
+  "Overdue": "逾期",
+  "Borrowed": "借出中"
+};
+const displayStatus = (s: string) => statusDisplayMap[s] || s;
+
 export default async function RecordsPage({
   searchParams,
 }: {
@@ -47,14 +54,14 @@ export default async function RecordsPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Borrow & Return Records</h1>
+      <h1 className="text-2xl font-bold mb-6">借还记录</h1>
 
       <form className="mb-6 flex flex-wrap items-center gap-3">
         <input
           type="text"
           name="q"
           defaultValue={params.q || ""}
-          placeholder="Search records..."
+          placeholder="搜索记录..."
           className="border p-2 rounded-md w-72 shadow-sm focus:ring-blue-500 focus:border-blue-500"
         />
         <select
@@ -62,15 +69,15 @@ export default async function RecordsPage({
           defaultValue={normalizedStatus}
           className="border p-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
         >
-          <option value="all">All</option>
+          <option value="all">全部</option>
           {availableStatuses.map((status) => (
             <option key={status} value={status.toLowerCase()}>
-              {status}
+              {displayStatus(status)}
             </option>
           ))}
         </select>
         <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
-          Apply
+          应用
         </button>
       </form>
 
@@ -78,13 +85,13 @@ export default async function RecordsPage({
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Borrow Time</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User Name</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Book Title</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Book NFCID</th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Return Time</th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">借阅时间</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">用户名</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">书名</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">书籍 NFCID</th>
+              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">归还时间</th>
+              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
@@ -96,7 +103,7 @@ export default async function RecordsPage({
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{record.bookNfcid}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-center">
                   <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusBadgeClass(record.status)}`}>
-                    {record.status}
+                    {displayStatus(record.status)}
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{record.returnTime}</td>
@@ -110,7 +117,7 @@ export default async function RecordsPage({
                           type="submit"
                           className="px-3 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800 hover:bg-yellow-200"
                         >
-                          Mark as Borrowed
+                          标记为已借出
                         </button>
                       </form>
                     ) : (
@@ -121,7 +128,7 @@ export default async function RecordsPage({
                           type="submit"
                           className="px-3 py-1 text-xs font-semibold rounded bg-green-100 text-green-800 hover:bg-green-200"
                         >
-                          Mark as Returned
+                          标记为已归还
                         </button>
                       </form>
                     )
@@ -133,7 +140,7 @@ export default async function RecordsPage({
                         className="px-3 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-500 cursor-not-allowed"
                         disabled
                       >
-                        Edit Disabled
+                        无法编辑
                       </button>
                       <span className="text-xs text-gray-400">{record.editBlockReason}</span>
                     </div>
@@ -144,7 +151,7 @@ export default async function RecordsPage({
             {filteredRecords.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
-                  No records found
+                  未找到记录
                 </td>
               </tr>
             )}

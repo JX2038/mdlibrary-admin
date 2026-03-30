@@ -96,7 +96,7 @@ export default function BatchEditOverview({ copies }: { copies: IsbnCopyDetail[]
         onClick={handleOpen}
         className="mt-4 px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 font-medium"
       >
-        Edit Overview & Info
+        批量编辑聚合信息
       </button>
 
       {isOpen && (
@@ -108,7 +108,7 @@ export default function BatchEditOverview({ copies }: { copies: IsbnCopyDetail[]
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-shrink-0">
               <div className="space-y-1">
-                <label className="text-sm font-medium text-gray-700">批量修改 Name (Title)</label>
+                <label className="text-sm font-medium text-gray-700">批量修改书名 (Name)</label>
                 <input
                   value={commonName}
                   onChange={(e) => setCommonName(e.target.value)}
@@ -128,7 +128,7 @@ export default function BatchEditOverview({ copies }: { copies: IsbnCopyDetail[]
             </div>
 
             <div className="space-y-1 flex-grow flex flex-col min-h-0">
-              <label className="text-sm font-medium text-gray-700">Info 聚合 (JSON Map: bookNfcid -{'>'} info)</label>
+              <label className="text-sm font-medium text-gray-700">信息聚合 (JSON Map: bookNfcid -{'>'} info)</label>
               <textarea
                 value={infoText}
                 onChange={(e) => setInfoText(e.target.value)}
@@ -143,7 +143,7 @@ export default function BatchEditOverview({ copies }: { copies: IsbnCopyDetail[]
                 className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
                 disabled={submitting}
               >
-                Cancel
+                取消
               </button>
               <button
                 type="button"
@@ -151,7 +151,7 @@ export default function BatchEditOverview({ copies }: { copies: IsbnCopyDetail[]
                 className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
                 disabled={submitting}
               >
-                {submitting ? "Saving..." : "Save All"}
+                {submitting ? "保存中..." : "保存全部"}
               </button>
             </div>
           </div>
