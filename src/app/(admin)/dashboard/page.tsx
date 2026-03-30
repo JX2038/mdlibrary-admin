@@ -1,5 +1,6 @@
 import { getDashboardData } from "@/lib/data/dashboard";
 import Link from "next/link";
+import AddBookModal from "@/components/AddBookModal";
 
 export default async function DashboardPage({
   searchParams,
@@ -14,7 +15,10 @@ export default async function DashboardPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Inventory Dashboard</h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Inventory Dashboard</h1>
+        <AddBookModal />
+      </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
