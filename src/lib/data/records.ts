@@ -4,6 +4,7 @@ export interface RecordData {
   id: string;
   recordKey: string;
   borrowTime: string;
+  userNfcid: string | null;
   userName: string;
   bookTitle: string;
   bookNfcid: string;
@@ -134,7 +135,8 @@ export async function getRecords(): Promise<RecordData[]> {
       id: recordKey,
       recordKey,
       borrowTime: formatDate(link.time),
-      userName: user?.userName || "未知",
+      userNfcid: link.userNfc,
+      userName: user?.userName || (link.userNfc ? "未知" : "无（可编辑补录）"),
       bookTitle: bookTitle || "未知书名",
       bookNfcid: book?.bookNfcid || link.bookNfc || "-",
       didReturn: Boolean(link.didReturn),
@@ -157,6 +159,38 @@ type LinkStatusRowWithId = LinkStatusRow & {
 type LinkStatusRowWithRowRef = LinkStatusRow & {
   rowRef: string;
 };
+
+export async function updateRecordUserByKey(recordKey: string, userNfc: string | null): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    if (recordKey.startsWith("id:")) {
+      const linkId = Number(recordKey.slice(3));
+      if (!Number.isInteger(linkId) || linkId <= 0) {
+        throw new Error("Invalid record key");
+      }
+
+      await tx.$executeRaw`
+        UPDATE "link"
+        SET "userNfc" = ${userNfc}
+        WHERE "id" = ${linkId}
+      `;
+      return;
+    }
+
+    if (!recordKey.startsWith("ctid:")) {
+      throw new Error("Invalid record key");
+    }
+    const rowRef = recordKey.slice(5);
+    if (!rowRef) {
+      throw new Error("Invalid record key");
+    }
+
+    await tx.$executeRaw`
+      UPDATE "link"
+      SET "userNfc" = ${userNfc}
+      WHERE ctid::text = ${rowRef}
+    `;
+  });
+}
 
 export async function updateRecordStatusByKey(recordKey: string, didReturn: boolean, returnTime?: Date): Promise<void> {
   await prisma.$transaction(async (tx) => {

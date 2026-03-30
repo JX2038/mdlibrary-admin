@@ -1,5 +1,6 @@
 import { getRecords } from "@/lib/data/records";
-import { updateRecordStatusAction } from "./actions";
+import { updateRecordStatusAction, updateRecordUserAction } from "./actions";
+import { prisma } from "@/lib/prisma";
 
 type RecordPageSearchParams = {
   q?: string;
@@ -26,6 +27,10 @@ export default async function RecordsPage({
 }) {
   const params = await searchParams;
   const mockRecords = await getRecords();
+  const users = await prisma.users.findMany({
+    select: { userNfcid: true, userName: true },
+    orderBy: { userName: 'asc' }
+  });
   const query = (params.q || "").trim().toLowerCase();
   const selectedStatus = (params.status || "all").toLowerCase();
   const availableStatuses = Array.from(new Set(mockRecords.map((record) => record.status)));
@@ -91,6 +96,7 @@ export default async function RecordsPage({
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">书籍 NFCID</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">归还时间</th>
+              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">借阅人编辑</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
             </tr>
           </thead>
@@ -107,6 +113,26 @@ export default async function RecordsPage({
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{record.returnTime}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-center">
+                  <form action={updateRecordUserAction} className="inline-flex items-center gap-2">
+                    <input type="hidden" name="recordKey" value={record.recordKey} />
+                    <select
+                      name="userNfc"
+                      defaultValue={record.userNfcid || ""}
+                      className="border text-sm p-1 rounded-md max-w-[120px]"
+                    >
+                      <option value="">--未选择--</option>
+                      {users.map(u => (
+                        <option key={u.userNfcid} value={u.userNfcid}>
+                          {u.userName || u.userNfcid}
+                        </option>
+                      ))}
+                    </select>
+                    <button type="submit" className="px-2 py-1 text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 rounded">
+                      保存
+                    </button>
+                  </form>
+                </td>
                 <td className="px-6 py-4 whitespace-nowrap text-center">
                   {record.isLatestEditable ? (
                     record.didReturn ? (
@@ -150,7 +176,7 @@ export default async function RecordsPage({
             ))}
             {filteredRecords.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                <td colSpan={8} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                   未找到记录
                 </td>
               </tr>

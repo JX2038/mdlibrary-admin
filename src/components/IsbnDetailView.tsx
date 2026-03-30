@@ -136,7 +136,7 @@ export default function IsbnDetailView({ detail }: { detail: IsbnDetailData }) {
         info: c.info,
         isOut: c.status === 'borrowed',
         place: c.place === '-' ? null : Number(c.place),
-        ISBN: c.nfc, // TODO: 这里可能需要真实的 ISBN
+        ISBN: c.rawIsbn,
         title: c.title,
         author: c.author
       }))} isHidden={true} />

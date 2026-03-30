@@ -33,6 +33,7 @@ export type IsbnCopyDetail = {
   title: string;
   author: string;
   info: unknown;
+  rawIsbn: string | null;
 };
 
 export type IsbnDetailOverview = {
@@ -130,6 +131,7 @@ export async function getBookDetails(title?: string, author?: string, isbn?: str
       title: book.title,
       author: book.author,
       info: book.info,
+      rawIsbn: book.ISBN,
     };
   });
 
