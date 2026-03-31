@@ -118,9 +118,8 @@ function buildDashboardData(
 }
 
 export async function getDashboardData(query: string = ""): Promise<DashboardData> {
-  const [books, borrowSummary] = await Promise.all([
-    prisma.book.findMany(),
-    getBorrowSummary(),
-  ]);
+  // Execute sequentially to avoid Prisma Driver Adapter concurrency issues ($queryRaw and findMany)
+  const books = await prisma.book.findMany();
+  const borrowSummary = await getBorrowSummary();
   return buildDashboardData(books, query, borrowSummary);
 }
