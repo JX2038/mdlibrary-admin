@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# next build output
+.next/
+out/
+
+# env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# system
+.DS_Store
+Thumbs.db
+
+# vercel
+.vercel/
+
+# prisma sqlite if any
+*.db
+*.db-journal
